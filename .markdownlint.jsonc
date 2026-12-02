@@ -1,0 +1,10 @@
+{
+  // Long lines are normal in prose documentation.
+  "MD013": false,
+  // Inline HTML is allowed only for the README header, folds and maintainer table.
+  "MD033": {
+    "allowed_elements": ["p", "img", "picture", "source", "details", "summary", "b", "br", "code"]
+  },
+  // The README opens with the header image; its alt text carries the title.
+  "MD041": false
+}
