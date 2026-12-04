@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-file MD025 MD036 -->
 # ⚡ Resumen exprés · Acceso a Datos · UT1 + UT2
 
 > Lectura de 10-15 min. Lo **negrita** es lo que más cae. Las cajas ▶ se despliegan si quieres ver el código; puedes saltártelas.
@@ -22,18 +23,20 @@
 ## UT1.1 · Ficheros, flujos y excepciones
 
 ### `File` (java.io)
+
 - Es una **abstracción de la ruta**, **no** el fichero en sí.
 - Métodos: `exists()`, `createNewFile()`, `delete()`, `mkdir()`, `listFiles()`, `getAbsolutePath()`.
 
 ### Acceso secuencial vs aleatorio
 
 | | Secuencial | Aleatorio |
-|---|---|---|
+| --- | --- | --- |
 | Cómo | De principio a fin, en orden | Salta a una posición (`seek`) |
 | Clases | Reader/Writer, InputStream/OutputStream | **`RandomAccessFile`** |
 | Cuándo | Lo más común y sencillo | Modificar registros concretos de binarios grandes |
 
 ### `RandomAccessFile`
+
 - Modos: **`"r"`** (solo lectura) y **`"rw"`** (lectura/escritura; **crea el fichero si no existe**). No hay modo `"w"`.
 - Puntero: `seek(pos)` (en **bytes**), `getFilePointer()`, `length()`, `setLength(n)` (trunca o amplía; `setLength(0)` vacía).
 - Escribe en **binario**: `writeInt` 4 B · `writeDouble` 8 B · `writeBoolean` 1 B · `writeChar` 2 B · **`writeUTF` = 2 B de longitud + caracteres**.
@@ -41,7 +44,7 @@
 - Saltar al registro *n*: `seek((n-1) * tamRegistro)` → **solo funciona si todos los registros miden lo mismo** (por eso nombres de longitud fija con `writeChars`).
 
 | Tipo | byte | short | char | int | long | float | double | boolean (RAF) |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Bytes | 1 | 2 | 2 | **4** | 8 | 4 | **8** | 1 |
 
 > `writeInt(123)` → `00 00 00 7B` (4 B) · `writeUTF("123")` → `00 03 31 32 33` (5 B) · `FileWriter.write("123")` → `31 32 33` (3 B, legible).
@@ -49,7 +52,7 @@
 ### Flujos de bytes vs de caracteres
 
 | | **Bytes** | **Caracteres** |
-|---|---|---|
+| --- | --- | --- |
 | Clase base | `InputStream` / `OutputStream` | `Reader` / `Writer` |
 | Unidad | 1 byte (8 bits) | 1 carácter (16 bits, Unicode) |
 | Para | **Binarios**: imagen, audio, PDF, ejecutables | **Texto**: .txt, .csv, .xml, .json |
@@ -66,12 +69,14 @@
 - `ByteArrayOutputStream.toByteArray()` devuelve todo lo escrito (no toca disco).
 
 ### NIO.2 (`java.nio.file`, **desde Java 7**)
+
 - **`Path`** sustituye a `File` (se obtiene con `Paths.get(...)` / `Path.of(...)`).
 - **`Files`**: métodos estáticos → `createFile`, `createDirectory`, `delete`, `copy`, `move`, `exists/notExists`, `isDirectory`, `readAllLines`, `write`, `lines` (stream).
 - **`DirectoryStream`**: recorre un directorio **sin cargarlo todo en memoria**.
 - **`Files.walkFileTree()` + `SimpleFileVisitor`**: recorrido **recursivo** del árbol.
 
 ### Excepciones
+
 - Son **checked** (comprobadas). Jerarquía: **`IOException`** → `FileNotFoundException`, `EOFException`, `UnsupportedEncodingException`.
 - Tres formas: **try-catch(-finally)** (finally se ejecuta siempre), **try-with-resources** (Java 7, recomendado; el recurso debe implementar **`AutoCloseable`**; varios separados por `;`), y **propagar con `throws`**.
 - Buenas prácticas: try-with-resources, mensajes claros, no capturar `Exception` genérica, registrar (log).
@@ -88,17 +93,19 @@
 ### Varios objetos
 
 | | Opción A: sueltos | Opción B: colección |
-|---|---|---|
+| --- | --- | --- |
 | Escribir | Un `writeObject` por objeto | Un solo `writeObject(lista)` |
 | Leer | `while(true)` hasta **`EOFException`** | Un `readObject()` + cast a `List` |
 | Bueno para | Logs, streaming, grandes volúmenes | Persistir listas completas, código más limpio |
 
 ### La cabecera `AC ED 00 05`
+
 - Cada `ObjectOutputStream` **nuevo** escribe una cabecera (`STREAM_MAGIC` + `STREAM_VERSION`).
 - Reabrir en append con otro `ObjectOutputStream` mete una 2.ª cabecera a mitad → al leer: **`StreamCorruptedException`**.
 - Soluciones: **Patrón A** (un único flujo abierto durante toda la escritura) o **Patrón B** (subclase que sobrescribe **`writeStreamHeader()`** con `reset()` para las siguientes escrituras).
 
 ### `serialVersionUID`
+
 - "DNI" de la clase. Si **no** se declara, Java lo calcula de la estructura → cualquier cambio en la clase rompe la lectura con **`InvalidClassException`**.
 - Si se declara (`private static final long serialVersionUID = 1L;`), los cambios **compatibles** (añadir campos) siguen leyéndose; los campos nuevos quedan por defecto.
 - Para interoperar con otros lenguajes → mejor JSON/XML.
@@ -110,12 +117,13 @@
 Formatos de intercambio = **legibles**, **independientes del lenguaje** y **multiplataforma** (frente a la serialización binaria, propietaria).
 
 ### JSON
+
 - Pares **clave-valor**. Tipos: cadena, número, booleano, `null`, array `[]`, objeto `{}`.
 - Ligero; el formato de las **APIs REST**. **No admite comentarios ni atributos**.
 - **Java no lo soporta de forma nativa** → librerías externas (dependencia Maven):
 
 | Librería | Clases clave | Para |
-|---|---|---|
+| --- | --- | --- |
 | **org.json** | `JSONObject` (`put`, `getString`, **`optString` no lanza excepción**, `toString`), `JSONArray` (`put`, `length`, `getJSONObject(i)`), **`JSONTokener`** (`nextValue()`) | Didáctico, proyectos pequeños; todo a mano |
 | **Gson** (Google) | `Gson` (**`toJson`**, **`fromJson(json, Clase.class)`**), `GsonBuilder` (`setPrettyPrinting`, `registerTypeAdapter`) | Pequeños/medianos; conversión automática |
 | **Jackson** (FasterXML) | **`ObjectMapper`** (`writeValue`, `readValue`), `ObjectWriter` (`writerWithDefaultPrettyPrinter`), **`TypeReference<T>`** (colecciones genéricas) | Empresarial; **integrado en Spring Boot**; JSON, XML, YAML; más rápido |
@@ -127,10 +135,11 @@ Formatos de intercambio = **legibles**, **independientes del lenguaje** y **mult
 **Python**: módulo `json` estándar (sin instalar). `dumps`/`loads` → **s = string**; `dump`/`load` → **fichero**. `indent=4` = pretty print.
 
 ### XML
+
 - Lenguaje de **marcado jerárquico** con etiquetas y atributos. Más verboso que JSON, pero con **validación formal** y **namespaces**. Todo su contenido es texto.
 
 | **Bien formado** | **Válido** |
-|---|---|
+| --- | --- |
 | Cumple la **sintaxis**: una sola raíz, etiquetas bien cerradas y anidadas, atributos entre comillas | Bien formado **+** cumple un esquema (**DTD** o **XSD**) |
 
 - **DTD**: más antigua, **no tipa** datos (`#PCDATA` = texto, `CDATA` en atributos, `+` = 1..n, `#REQUIRED` = obligatorio).
@@ -144,7 +153,7 @@ Formatos de intercambio = **legibles**, **independientes del lenguaje** y **mult
 Un **parser** lee el XML, **comprueba que está bien formado** y da acceso estructurado. **DOM y SAX vienen en el JDK**; JAXB no (desde Java 11).
 
 | | **DOM** | **SAX** | **JAXB (binding)** |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Modelo | **Árbol** completo en memoria | **Eventos**, secuencial | **Objetos** Java anotados |
 | Memoria | Alta | **Baja** | Media |
 | Acceso | Aleatorio, se puede volver atrás | **Solo hacia delante** | Por objetos |
@@ -152,7 +161,9 @@ Un **parser** lee el XML, **comprueba que está bien formado** y da acceso estru
 | Ideal | XML pequeños/medianos que se editan; XPath | **XML enormes**, logs, lectura rápida | Modelo de dominio estable, importar/exportar |
 
 ### DOM (`org.w3c.dom`)
+
 `DocumentBuilderFactory` → `DocumentBuilder` → **`Document`** (`builder.parse(file)`) → `doc.getDocumentElement().normalize()`.
+
 - `Document.getDocumentElement()` (raíz), `getElementsByTagName()` → **`NodeList`** (`getLength()`, `item(i)`).
 - `Element`: `getAttribute`, `setAttribute`, `getTextContent`, `setTextContent`, `getTagName`.
 - `Node`: `getNodeName`, `getNodeType`, `getParentNode`, `getChildNodes`.
@@ -161,17 +172,19 @@ Un **parser** lee el XML, **comprueba que está bien formado** y da acceso estru
 - **Escribir a disco**: **`TransformerFactory` → `Transformer.transform(Source, Result)`**.
 
 ### SAX (`org.xml.sax`)
+
 `SAXParserFactory` → `SAXParser` → `parse(fichero, handler)`; el **handler hereda de `DefaultHandler`** y sobrescribe:
 **`startDocument` → `startElement` → `characters` → `endElement` → `endDocument`**. Los atributos llegan en `Attributes`.
 
 ### JAXB / Jakarta XML Binding
+
 - **Unmarshalling** = XML → objetos · **Marshalling** = objetos → XML.
 - Flujo: `JAXBContext.newInstance(Clase.class)` → `createUnmarshaller().unmarshal(f)` / `createMarshaller()` + `JAXB_FORMATTED_OUTPUT` + `marshal(obj, f)`.
 - Requisito: **constructor sin argumentos obligatorio** (+ getters/setters salvo `XmlAccessType.FIELD`).
 - Estaba en el JDK hasta Java 8 (`javax.xml.bind`, JAXB 2.x); **desde Java 11 se quitó** → dependencia externa; hoy **`jakarta.xml.bind`** (JAXB 4.x). **No mezclar** javax y jakarta.
 
 | Anotación | Qué hace |
-|---|---|
+| --- | --- |
 | `@XmlRootElement` | La clase es la **raíz** |
 | `@XmlElement` | Campo → **subelemento** |
 | `@XmlAttribute` | Campo → **atributo** |
@@ -192,7 +205,7 @@ Un **parser** lee el XML, **comprueba que está bien formado** y da acceso estru
 Lenguaje para **seleccionar** nodos de un XML. **No modifica nada.** Java SE solo soporta **XPath 1.0**.
 
 | Símbolo | Significado |
-|---|---|
+| --- | --- |
 | `/` al inicio | Ruta **absoluta** desde la raíz |
 | sin `/` | Ruta **relativa** al nodo actual |
 | `//` | **Descendientes** a cualquier nivel |
@@ -210,10 +223,11 @@ Lenguaje para **seleccionar** nodos de un XML. **No modifica nada.** Java SE sol
 - Comparaciones **sensibles a mayúsculas**. Comillas simples o dobles valen.
 
 ### XPath en Java (`javax.xml.xpath`)
+
 DOM cargado (`Document`) → `XPathFactory.newInstance().newXPath()` → **`xpath.evaluate(expr, item, XPathConstants.TIPO)`** → cast.
 
 | Constante | Tipo Java |
-|---|---|
+| --- | --- |
 | `STRING` | `String` |
 | `NUMBER` | **`Double`** (count da `3.0`) |
 | `BOOLEAN` | `Boolean` |
@@ -229,7 +243,7 @@ DOM cargado (`Document`) → `XPathFactory.newInstance().newXPath()` → **`xpat
 ## UT1.6 · Conversión XML ↔ JSON
 
 | | XML | JSON |
-|---|---|---|
+| --- | --- | --- |
 | Estructura | Etiquetas + atributos | Objetos, arrays, clave-valor |
 | Tamaño | Mayor | Menor |
 | Tipos | Todo texto | Números, booleanos, null nativos |
@@ -259,7 +273,7 @@ flowchart LR
 ### Embebidos vs independientes
 
 | **Embebido** (SQLite) | **Independiente** (MySQL, PostgreSQL) |
-|---|---|
+| --- | --- |
 | Dentro de la aplicación, **sin servidor** | Servidor accesible por red (localhost/IP) |
 | Un único archivo `.db`, sin instalación | Datos gestionados por el servidor |
 | Apps pequeñas o portátiles | Cliente-servidor, web, concurrencia |
@@ -270,14 +284,14 @@ Ambos se conectan con **driver tipo 4**; solo cambian la URL y el driver.
 ### Tipos de driver
 
 | Tipo | Nombre | Camino | Estado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | JDBC-ODBC Bridge | JDBC → ODBC → SGBD | Obsoleto, **eliminado en Java 8** |
 | 2 | Native API | JDBC → librería nativa | Depende del SO |
 | 3 | Network Protocol | JDBC → middleware → SGBD | Necesita servidor intermedio |
 | **4** | **Pure Java** | JDBC → SGBD directo | **100 % Java, multiplataforma, el estándar** |
 
 | SGBD | Driver | URL |
-|---|---|---|
+| --- | --- | --- |
 | MySQL | `com.mysql.cj.jdbc.Driver` | `jdbc:mysql://localhost:3306/empresa` |
 | PostgreSQL | `org.postgresql.Driver` | `jdbc:postgresql://localhost:5432/empresa` |
 | SQLite | `org.sqlite.JDBC` | `jdbc:sqlite:ruta/empresa.db` |
@@ -285,6 +299,7 @@ Ambos se conectan con **driver tipo 4**; solo cambian la URL y el driver.
 - Por encima de JDBC (no lo sustituyen): **JPA/Hibernate** (ORM, la siguiente unidad), Spring Data JPA, MyBatis.
 
 ### Flujo de una operación
+
 1. Registrar driver (`Class.forName(...)`, **implícito** con tipo 4 + Maven)
 2. **`DriverManager.getConnection(url, user, pass)`** → `Connection`
 3. Crear sentencia
@@ -299,20 +314,20 @@ Buenas prácticas: try-with-resources, **contraseñas fuera del código** (`db.p
 
 ## UT2.2 · Sentencias
 
-```
+```text
 Statement
  └── PreparedStatement
       └── CallableStatement
 ```
 
 | | Creación | Uso |
-|---|---|---|
+| --- | --- | --- |
 | **Statement** | `con.createStatement()` | SQL **fijo** sin parámetros (DDL, operaciones puntuales). **Concatenar datos = inyección SQL** |
 | **PreparedStatement** | `con.prepareStatement(sql)` | SQL **precompilado** con **`?`**. **Evita la inyección SQL** (separa estructura y datos), más rápido si se repite |
 | **CallableStatement** | `con.prepareCall("{CALL p(?,?)}")` | **Procedimientos y funciones almacenadas**. Parámetros IN / OUT / INOUT |
 
 | Método | Para | Devuelve |
-|---|---|---|
+| --- | --- | --- |
 | `execute()` | Cualquier SQL | **`boolean`**: `true` si hay `ResultSet` |
 | `executeQuery()` | SELECT | **`ResultSet`** |
 | `executeUpdate()` | INSERT/UPDATE/DELETE (y DDL) | **`int`**: nº de filas afectadas |
@@ -321,6 +336,7 @@ Statement
 - **Los índices empiezan en 1** (los `?`, las columnas y los metadatos).
 
 ### CallableStatement
+
 - Procedimiento: `"{CALL nombre(?, ?)}"` · Función: **`"{? = CALL nombre(?)}"`**.
 - **IN**: `setXxx(i, v)` · **OUT**: **`registerOutParameter(i, Types.X)` antes de `execute()`**, luego `getXxx(i)` · **INOUT**: `set` + `registerOutParameter` en el **mismo índice**.
 - En **funciones** la **posición 1 es el RETURN**; las entradas empiezan en la 2.
@@ -344,6 +360,7 @@ cs.setInt(1, 5); cs.registerOutParameter(1, Types.INTEGER); cs.execute(); // 10
 cs = con.prepareCall("{? = CALL calcularSalarioAnual(?)}");
 cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 ```
+
 </details>
 
 ---
@@ -356,7 +373,7 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 - Se cambia al crear el Statement: `con.createStatement(tipo, concurrencia)`.
 
 | Desplazamiento | | Concurrencia | |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `TYPE_FORWARD_ONLY` | Solo avanza (defecto) | `CONCUR_READ_ONLY` | Solo lectura (defecto) |
 | `TYPE_SCROLL_INSENSITIVE` | Cualquier dirección, **no ve** cambios externos | `CONCUR_UPDATABLE` | Modificar desde el ResultSet |
 | `TYPE_SCROLL_SENSITIVE` | Cualquier dirección, **sí ve** cambios | | |
@@ -375,13 +392,14 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 **Transacción** = unidad lógica de trabajo **atómica**: **todo o nada** (ej.: transferencia bancaria).
 
 | ACID | |
-|---|---|
+| --- | --- |
 | **A**tomicidad | Se hace todo o nada |
 | **C**onsistencia | De un estado válido a otro, respetando restricciones |
 | **I**solation (aislamiento) | Las concurrentes no interfieren |
 | **D**urabilidad | Lo confirmado es permanente aunque falle el sistema |
 
 ### En JDBC (se controla con la `Connection`)
+
 - **`autoCommit = true` por defecto** (cada sentencia se confirma sola).
 - Patrón: `setAutoCommit(false)` → operaciones → **`commit()`** · si error → **`rollback()`** en el catch → **restaurar `setAutoCommit(true)`** en el finally (crucial con pools).
 - **`Savepoint`**: `sp = con.setSavepoint("X")` → `con.rollback(sp)` deshace **solo lo posterior** a la marca. Para pasos deseables pero no imprescindibles; **no** en operaciones indivisibles.
@@ -391,13 +409,13 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 ### Aislamiento: `con.setTransactionIsolation(Connection.TRANSACTION_…)`
 
 | Anomalía | Qué pasa |
-|---|---|
+| --- | --- |
 | **Lectura sucia** | Leo datos **no confirmados** de otra transacción |
 | **No repetible** | Una **misma fila** cambia entre dos lecturas mías |
 | **Fantasma** | **Aparecen/desaparecen filas** que cumplen mi condición |
 
 | Nivel | Sucia | No repetible | Fantasma | Nota |
-|---|:-:|:-:|:-:|---|
+| --- | :-: | :-: | :-: | --- |
 | `READ_UNCOMMITTED` | ✔ | ✔ | ✔ | Casi nunca en producción |
 | `READ_COMMITTED` | ✘ | ✔ | ✔ | **Defecto en PostgreSQL**; el razonable para CRUD |
 | `REPEATABLE_READ` | ✘ | ✘ | ✔ | **Defecto en MySQL/InnoDB** |
@@ -410,7 +428,7 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 # 🧠 Chuleta final: los números y trampas
 
 | Dato | Valor |
-|---|---|
+| --- | --- |
 | Fin de `read()` | **-1** |
 | Fin de `readLine()` | **`null`** |
 | Fin de `readObject()` en bucle | **`EOFException`** |
@@ -431,6 +449,7 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 | Puertos | MySQL **3306** · PostgreSQL **5432** |
 
 **Parejas que se confunden**
+
 - `File` (ruta, java.io) ↔ `Path` + `Files` (NIO.2)
 - Bytes (binario) ↔ caracteres (texto)
 - `transient` (Java, no se serializa) ↔ `@XmlTransient` (JAXB, no va al XML)
