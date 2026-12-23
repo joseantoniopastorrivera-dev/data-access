@@ -7,10 +7,10 @@
 
 ## 1. ¿Qué es DataStock?
 
-Aplicación de consola para que una pequeña empresa gestione su inventario. Es **un único proyecto** que crece por fases:
+Aplicación de consola para que una pequeña empresa gestione su inventario. Es un único proyecto que crece por fases:
 
-- **UT1 (opciones 1-6):** importa catálogos JSON y XML a un inventario **en memoria**, los consulta, los exporta y los guarda serializados. Actividades aparte: XPath y RandomAccessFile.
-- **UT2 (opción 7):** trabaja con una base de datos **MySQL** real mediante **JDBC**. Mantiene categorías, proveedores y productos, registra entradas y salidas de stock con un procedimiento almacenado, consulta el historial y copia a MySQL los productos de la memoria dentro de una transacción.
+- **UT1 (opciones 1-6):** importa catálogos JSON y XML a un inventario en memoria, los consulta, los exporta y los guarda serializados. Actividades aparte: XPath y RandomAccessFile.
+- **UT2 (opción 7):** trabaja con una base de datos MySQL real mediante JDBC. Mantiene categorías, proveedores y productos, registra entradas y salidas de stock con un procedimiento almacenado, consulta el historial y copia a MySQL los productos de la memoria dentro de una transacción.
 - **Actividad comparativa:** la clase independiente `DemoSQLite` usa SQLite, un gestor embebido.
 
 > **Memoria y MySQL son almacenes distintos.** Importar un JSON o XML solo llena la memoria. Los productos pasan a MySQL únicamente con la opción **7.8**, que copia sin borrar ni modificar la memoria. No hay ninguna sincronización automática.
@@ -198,9 +198,9 @@ datastock-ut2-joseantonio-pastorrivera-v2-0/
 | Inconvenientes | Hay que instalarlo, arrancarlo, configurarlo y gestionar credenciales. Más recursos. | Una sola escritura a la vez, sin usuarios ni permisos, sin procedimientos almacenados, tipos de datos flexibles. No sirve para muchos clientes concurrentes por red. |
 | ¿Para qué lo elegiría? | Aplicaciones multiusuario o web, como el inventario compartido de una empresa. | Aplicaciones de escritorio o móviles con datos locales, prototipos, pruebas y cachés. |
 
-La API JDBC es la misma: `Connection`, `Statement`, `PreparedStatement` y `ResultSet` funcionan igual. Solo cambian la **dependencia** y la **URL**. Lo que no es estándar sí cambia: por ejemplo, `INSERT OR IGNORE` es de SQLite, y en MySQL sería `INSERT IGNORE`.
+La API JDBC es la misma: `Connection`, `Statement`, `PreparedStatement` y `ResultSet` funcionan igual. Solo cambian la dependencia y la URL. Lo que no es estándar sí cambia: por ejemplo, `INSERT OR IGNORE` es de SQLite, y en MySQL sería `INSERT IGNORE`.
 
-**Pool de conexiones.** Un pool (HikariCP, por ejemplo) mantiene abiertas varias conexiones y las presta a quien las pide. Abrir una conexión física cuesta: red, autenticación, sesión. Por eso un pool es útil en aplicaciones con muchas peticiones concurrentes, como un servidor web. DataStock es una aplicación de consola de **un solo usuario**: hace una operación cada vez, a ritmo humano. Por eso le basta con **conexiones cortas y bien cerradas** (try-with-resources): no se acumulan conexiones abiertas, no se agotan las del servidor y el coste de abrir una conexión por operación no se nota.
+**Pool de conexiones.** Un pool (HikariCP, por ejemplo) mantiene abiertas varias conexiones y las presta a quien las pide. Abrir una conexión física tiene un coste (red, autenticación, sesión), así que un pool es útil en aplicaciones con muchas peticiones concurrentes, como un servidor web. DataStock es una aplicación de consola de un solo usuario que hace una operación cada vez, a ritmo humano. Le basta con conexiones cortas y bien cerradas (try-with-resources): no se acumulan conexiones abiertas ni se agotan las del servidor, y el coste de abrir una por operación no se nota.
 
 **Cómo ejecutar `DemoSQLite`:** ver el apartado 5. No está en ningún menú. La primera ejecución crea el fichero e inserta 2 filas. La segunda no inserta nada (`Insertados: 0 | Ya existentes: 2`) y el fichero sigue en disco.
 
@@ -216,7 +216,7 @@ La API JDBC es la misma: `Connection`, `Statement`, `PreparedStatement` y `Resul
 
 ## 10. Pruebas
 
-Las pruebas CP-JDBC-01 a 20 y CP-SQLITE-01 a 03 se ejecutaron contra MySQL 8.0.44. Están en `docs/registro-de-pruebas-joseantonio-pastorrivera.docx`, junto a las 34 de la UT1, con los datos, el resultado esperado, el obtenido, el estado y la evidencia. Las salidas de consola de cada caso están en `datos/pruebas/ut2/` (`LEEME.txt` explica cada fichero). También se reprodujo el recorrido completo del apartado 6.1 (prueba de integración §11.17). Además se comprobó que la UT1 da exactamente la misma salida que en la versión 1.0.
+Las pruebas CP-JDBC-01 a 20 y CP-SQLITE-01 a 03 se ejecutaron contra MySQL 8.0.44. Están en `docs/registro-de-pruebas-joseantonio-pastorrivera.docx`, junto a las 34 de la UT1, con los datos, el resultado esperado, el obtenido, el estado y la evidencia. Las salidas de consola de cada caso están en `datos/pruebas/ut2/` (`LEEME.txt` explica cada fichero). También se reprodujo el recorrido completo del apartado 6.1 (prueba de integración §11.17) y se comprobó que la UT1 da exactamente la misma salida que en la versión 1.0.
 
 Incidencias encontradas al probar y corregidas:
 
