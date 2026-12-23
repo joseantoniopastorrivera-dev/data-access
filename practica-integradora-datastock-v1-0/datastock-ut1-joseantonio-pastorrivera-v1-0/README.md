@@ -8,11 +8,11 @@
 
 Aplicación de consola para que una pequeña empresa gestione su inventario. En esta primera fase:
 
-- importa catálogos de productos desde **JSON** (Gson) y **XML** (DOM), valida cada registro y explica los rechazos;
+- importa catálogos de productos desde JSON (Gson) y XML (DOM), valida cada registro y explica los rechazos;
 - consulta y busca los productos en memoria;
 - exporta el inventario a JSON y XML;
-- guarda y recupera el inventario mediante **serialización** Java (`.dat`);
-- incluye dos actividades independientes: consultas **XPath** y acceso aleatorio con **RandomAccessFile**.
+- guarda y recupera el inventario mediante serialización Java (`.dat`);
+- incluye dos actividades independientes: consultas XPath y acceso aleatorio con RandomAccessFile.
 
 En la UT1 no hay base de datos: los productos viven en una colección Java compartida por todas las opciones.
 
