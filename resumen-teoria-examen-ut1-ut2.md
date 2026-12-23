@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-file MD025 MD036 -->
-# ⚡ Resumen exprés · Acceso a Datos · UT1 + UT2
+# Resumen exprés · Acceso a Datos · UT1 + UT2
 
-> Lectura de 10-15 min. Lo **negrita** es lo que más cae. Las cajas ▶ se despliegan si quieres ver el código; puedes saltártelas.
+> Lectura de 10-15 min. Lo que va en **negrita** es lo que más cae. Las cajas ▶ se despliegan si quieres ver el código; puedes saltártelas.
 > Ve marcando tu avance:
 
 - [ ] [UT1.1 Ficheros, flujos y excepciones](#ut11--ficheros-flujos-y-excepciones)
@@ -464,4 +464,4 @@ cs.registerOutParameter(1, Types.DECIMAL); cs.setDouble(2, 1500); cs.execute();
 - `SCROLL_INSENSITIVE` (no ve cambios) ↔ `SCROLL_SENSITIVE` (sí los ve)
 - `rollback()` (todo) ↔ `rollback(savepoint)` (parcial)
 
-> ✅ Si has llegado aquí, marca todo arriba y repasa solo la chuleta antes de entrar. ¡Suerte!
+> Cuando termines, marca todo arriba y repasa solo la chuleta antes de entrar.
